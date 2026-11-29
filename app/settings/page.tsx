@@ -5,7 +5,7 @@ import type { AppData } from "@/lib/types";
 import { download } from "@/lib/logic";
 import { createSeed } from "@/lib/seed";
 import { createClient } from "@supabase/supabase-js";
-import { getSupabaseConfig, hasEnvConfig, saveSupabaseConfig } from "@/lib/supabase";
+import { getSupabaseConfig, hasEnvConfig, normalizeUrl, saveSupabaseConfig } from "@/lib/supabase";
 import { Badge, Button, Card, Field, Icon, Input, PageHeader } from "@/components/ui";
 
 const LOCAL_KEY = "itest-scheduler-v1";
@@ -32,11 +32,16 @@ export default function SettingsPage() {
   const connect = async () => {
     setTesting(true);
     try {
-      const sb = createClient(url.trim(), key.trim(), { auth: { persistSession: false } });
+      const base = normalizeUrl(url);
+      if (!/^https:\/\/[^/]+$/.test(base)) throw new Error("כתובת לא תקינה");
+      // בדיקת שירות ההתחברות והמפתח
+      const health = await fetch(`${base}/auth/v1/settings`, { headers: { apikey: key.trim() } });
+      if (!health.ok) throw new Error(health.status === 401 ? "המפתח (anon key) שגוי" : `השרת החזיר ${health.status}`);
+      const sb = createClient(base, key.trim(), { auth: { persistSession: false } });
       const { error } = await sb.from("sessions").select("id", { head: true, count: "exact" });
-      // שגיאת הרשאה (RLS) לפני התחברות תקינה — הטבלה קיימת
-      if (error && !/permission|JWT|rls|row-level/i.test(error.message)) throw error;
-      saveSupabaseConfig({ url: url.trim(), anonKey: key.trim() });
+      // שגיאת הרשאה (RLS) לפני התחברות היא תקינה — הטבלה קיימת
+      if (error && !/permission|JWT|rls|row-level/i.test(error.message)) throw new Error(error.message || "הטבלאות לא נמצאו");
+      saveSupabaseConfig({ url: base, anonKey: key.trim() });
       window.location.reload();
     } catch (e) {
       flash(false, `החיבור נכשל: ${(e as Error).message ?? e}. ודאו שהרצתם את קובץ supabase/schema.sql`);
@@ -96,7 +101,7 @@ export default function SettingsPage() {
                 <li>ב-Authentication צרו משתמשים לצוות (או אפשרו הרשמה)</li>
               </ol>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Project URL"><Input dir="ltr" placeholder="https://xxxx.supabase.co" value={url} onChange={(e) => setUrl(e.target.value)} /></Field>
+                <Field label="Project URL"><Input dir="ltr" placeholder="https://xxxx.supabase.co" value={url} onBlur={() => url && setUrl(normalizeUrl(url))} onChange={(e) => setUrl(e.target.value)} /></Field>
                 <Field label="Anon public key" hint="מפתח ציבורי בלבד – לעולם לא service_role"><Input dir="ltr" type="password" value={key} onChange={(e) => setKey(e.target.value)} /></Field>
               </div>
               <div><Button disabled={!url || !key || testing} onClick={connect}>{testing ? "בודק חיבור…" : "חיבור ל-Supabase"}</Button></div>

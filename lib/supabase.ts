@@ -6,25 +6,35 @@ const CFG_KEY = "itest-supabase-config";
 
 export interface SupabaseConfig { url: string; anonKey: string }
 
+/** משאיר רק את כתובת הבסיס: https://xxxx.supabase.co (מסיר /rest/v1/, לוכסנים, רווחים) */
+export function normalizeUrl(raw: string): string {
+  const v = raw.trim();
+  try {
+    return new URL(/^https?:\/\//.test(v) ? v : `https://${v}`).origin;
+  } catch {
+    return v.replace(/\/+$/, "");
+  }
+}
+
 /** הגדרות מתוך משתני סביבה בזמן build, או מתוך מסך ההגדרות (נשמר בדפדפן) */
 export function getSupabaseConfig(): SupabaseConfig | null {
   try {
     const raw = localStorage.getItem(CFG_KEY);
     if (raw) {
       const c = JSON.parse(raw) as SupabaseConfig;
-      if (c.url && c.anonKey) return c;
+      if (c.url && c.anonKey) return { url: normalizeUrl(c.url), anonKey: c.anonKey.trim() };
     }
   } catch {}
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  return url && anonKey ? { url, anonKey } : null;
+  return url && anonKey ? { url: normalizeUrl(url), anonKey: anonKey.trim() } : null;
 }
 
 export const hasEnvConfig = () => !!(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 
 export function saveSupabaseConfig(cfg: SupabaseConfig | null) {
   try {
-    if (cfg) localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+    if (cfg) localStorage.setItem(CFG_KEY, JSON.stringify({ url: normalizeUrl(cfg.url), anonKey: cfg.anonKey.trim() }));
     else localStorage.removeItem(CFG_KEY);
   } catch {}
 }

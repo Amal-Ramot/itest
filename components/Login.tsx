@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useStore } from "@/lib/store";
+import { getSupabaseConfig, hasEnvConfig, saveSupabaseConfig } from "@/lib/supabase";
 import { Button, Card, Field, Icon, Input } from "./ui";
 
 export function Login() {
@@ -37,6 +38,15 @@ export function Login() {
             {mode === "in" ? "אין לך חשבון? הרשמה" : "יש לך חשבון? התחברות"}
           </button>
         </form>
+        <div className="mt-6 border-t border-slate-100 pt-4 text-center text-xs text-slate-500">
+          <div dir="ltr" className="truncate">{getSupabaseConfig()?.url}</div>
+          {!hasEnvConfig() && (
+            <button type="button" className="mt-2 text-slate-600 underline hover:text-brand-600"
+              onClick={() => { if (confirm("לנתק את החיבור ל-Supabase ולחזור למסך ההגדרות?")) { saveSupabaseConfig(null); window.location.href = `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/settings/`; } }}>
+              שינוי פרטי החיבור ל-Supabase
+            </button>
+          )}
+        </div>
       </Card>
     </div>
   );
