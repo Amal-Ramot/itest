@@ -69,6 +69,15 @@ begin
   end loop;
 end $$;
 
+-- הרשאות גישה לטבלאות למשתמשים מחוברים בלבד (בפרויקטים חדשים הן לא ניתנות אוטומטית)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on
+  public.teachers, public.rooms, public.exams, public.classes, public.students, public.sessions
+  to authenticated;
+revoke all on
+  public.teachers, public.rooms, public.exams, public.classes, public.students, public.sessions
+  from anon;
+
 -- עדכונים בזמן אמת בין כמה משתמשים במקביל
 do $$
 declare t text;
