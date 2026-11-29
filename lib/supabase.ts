@@ -9,6 +9,9 @@ export interface SupabaseConfig { url: string; anonKey: string }
 /** משאיר רק את כתובת הבסיס: https://xxxx.supabase.co (מסיר /rest/v1/, לוכסנים, רווחים) */
 export function normalizeUrl(raw: string): string {
   const v = raw.trim();
+  // כתובת מלוח הבקרה: https://supabase.com/dashboard/project/<ref>/...
+  const dash = v.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);
+  if (dash) return `https://${dash[1].toLowerCase()}.supabase.co`;
   try {
     return new URL(/^https?:\/\//.test(v) ? v : `https://${v}`).origin;
   } catch {

@@ -33,7 +33,8 @@ export default function SettingsPage() {
     setTesting(true);
     try {
       const base = normalizeUrl(url);
-      if (!/^https:\/\/[^/]+$/.test(base)) throw new Error("כתובת לא תקינה");
+      if (!/^https:\/\/[^/]+$/.test(base) || /^https:\/\/(www\.)?supabase\.com$/.test(base))
+        throw new Error("כתובת לא תקינה — יש להעתיק את ה-Project URL בצורה https://xxxx.supabase.co");
       // בדיקת שירות ההתחברות והמפתח
       const health = await fetch(`${base}/auth/v1/settings`, { headers: { apikey: key.trim() } });
       if (!health.ok) throw new Error(health.status === 401 ? "המפתח (anon key) שגוי" : `השרת החזיר ${health.status}`);
