@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-heebo), system-ui, sans-serif;
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
+}
+
+:root { color-scheme: light; }
+html, body { background: #f6f7fb; color: #0f172a; }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+  main { padding: 0 !important; margin: 0 !important; }
+}
+
+.scrollbar-thin::-webkit-scrollbar { width: 8px; height: 8px; }
+.scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+
+@keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+.animate-pop { animation: pop .18s ease-out; }
+@keyframes fade { from { opacity: 0 } to { opacity: 1 } }
+.animate-fade { animation: fade .15s ease-out; }
+
+/* דוחות להדפסה */
+.report-page { break-after: page; }
+.report-page:last-child { break-after: auto; }
+.report table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.report th, .report td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: start; vertical-align: top; }
+.report th { background: #f1f5f9; font-weight: 600; }
+@media print {
+  @page { size: A4; margin: 14mm; }
+  .report-sheet { box-shadow: none !important; border: 0 !important; padding: 0 !important; }
+  .report th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .print-full { grid-template-columns: 1fr !important; }
+}
